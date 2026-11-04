@@ -45,7 +45,7 @@ export default function ComingSoon() {
             rel="sponsored noopener noreferrer"
           >
             <img
-              src="/partners/jumia-black-friday.jpg"
+              src="/partners/jumia-black-friday.jpg.gif"
               alt="Jumia Black Friday: shop now"
               loading="lazy"
             />
