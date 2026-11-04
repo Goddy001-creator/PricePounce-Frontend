@@ -4046,3 +4046,78 @@ a.cm-count:hover { color: #7c5cf5; opacity: 1; }
 .mod-view { font-size: 13px; text-decoration: underline; color: inherit; opacity: 0.8; }
 
 .mod-pager { display: flex; gap: 12px; align-items: center; justify-content: center; }
+
+.rate-history {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.rate-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.rate-history-head h2 { margin: 0; font-size: 17px; }
+
+.rate-range { display: flex; gap: 6px; }
+
+.rate-range button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rate-range button.on {
+  background: #5c3aed;
+  border-color: #5c3aed;
+  color: #fff;
+}
+
+.rate-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rate-stats div { display: grid; gap: 2px; }
+.rate-stats span { font-size: 12px; opacity: 0.7; }
+.rate-stats strong { font-size: 15px; }
+
+.rate-chart { height: 260px; }
+
+@media (max-width: 600px) {
+  .rate-stats strong { font-size: 13px; }
+  .rate-chart { height: 220px; }
+}
+
+.coming-soon-partner {
+  max-width: 660px;
+  margin: 28px auto 0;
+  text-align: center;
+}
+
+.coming-soon-partner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+.coming-soon-disclosure {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.7;
+}

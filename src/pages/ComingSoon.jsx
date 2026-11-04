@@ -1,3 +1,4 @@
+const JUMIA_LINK = "https://jforce.jumia.com.ng/s/Do6bpnJ";
 const SUPPORT_EMAIL = "support@pricepounce.app";
 
 const FEATURES = [
@@ -36,6 +37,26 @@ export default function ComingSoon() {
             </div>
           ))}
         </div>
+
+          <section className="coming-soon-partner" aria-label="Partner offer">
+          <a
+            href={JUMIA_LINK}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+          >
+            <img
+              src="/partners/jumia-black-friday.jpg"
+              alt="Jumia Black Friday: shop now"
+              loading="lazy"
+            />
+          </a>
+
+          <p className="coming-soon-disclosure">
+            Affiliate link: PricePounce may earn a commission if you buy through
+            it, at no extra cost to you. PricePounce is independent and not
+            endorsed by Jumia.
+          </p>
+        </section>
 
         <p className="coming-soon-contact">
           We're getting ready to launch. Questions?{" "}

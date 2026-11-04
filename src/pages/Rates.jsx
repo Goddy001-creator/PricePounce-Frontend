@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
-import { getRates } from "../services/api";
+import { getRateHistory, getRates } from "../services/api";
 
 const NAMES = {
   USD: "US Dollar",
@@ -13,6 +22,19 @@ const NAMES = {
   GHS: "Ghana Cedi",
   ZAR: "South African Rand",
 };
+
+const RANGES = [
+  { days: 7, label: "7 days" },
+  { days: 30, label: "30 days" },
+  { days: 90, label: "90 days" },
+];
+
+function dayLabel(iso) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+  });
+}
 
 function naira(value) {
   return `₦${Number(value).toLocaleString("en-NG", {
@@ -54,6 +76,42 @@ function Rates() {
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState("1");
   const [code, setCode] = useState("USD");
+  const [days, setDays] = useState(30);
+  const [history, setHistory] = useState(null);
+  const [historyLoading, setHistoryLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    setHistoryLoading(true);
+
+    getRateHistory(code, days)
+      .then((result) => {
+        if (active) setHistory(result);
+      })
+      .catch(() => {
+        if (active) setHistory(null);
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [code, days]);
+
+  const points = (history?.points || []).map((point) => ({
+    label: dayLabel(point.date),
+    value: point.ngn_per_unit,
+  }));
+
+  const values = points.map((point) => point.value);
+  const spread = values.length ? Math.max(...values) - Math.min(...values) : 0;
+  const pad = spread ? spread * 0.2 : (values[0] || 1) * 0.01;
+  const yDomain = values.length
+    ? [Math.min(...values) - pad, Math.max(...values) + pad]
+    : ["auto", "auto"];
 
   useEffect(() => {
     let active = true;
@@ -149,6 +207,86 @@ function Rates() {
                 = {converted === null ? "-" : naira(converted)}
               </span>
             </div>
+          </section>
+
+          <section className="rate-history" aria-label="Rate history">
+            <div className="rate-history-head">
+              <h2>{code} history</h2>
+
+              <div className="rate-range">
+                {RANGES.map((range) => (
+                  <button
+                    type="button"
+                    key={range.days}
+                    className={days === range.days ? "on" : ""}
+                    onClick={() => setDays(range.days)}
+                  >
+                    {range.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {historyLoading ? (
+              <p className="rates-note">Loading history...</p>
+            ) : points.length < 2 ? (
+              <p className="rates-note">
+                History is still building. Rates are saved once a day, so the
+                chart fills in over the next few days.
+              </p>
+            ) : (
+              <>
+                <div className="rate-stats">
+                  <div>
+                    <span>Highest</span>
+                    <strong>{naira(history.summary.high)}</strong>
+                  </div>
+                  <div>
+                    <span>Lowest</span>
+                    <strong>{naira(history.summary.low)}</strong>
+                  </div>
+                  <div>
+                    <span>Change</span>
+                    <strong>
+                      {history.summary.change_percent > 0 ? "+" : ""}
+                      {history.summary.change_percent}%
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="rate-chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                      data={points}
+                      margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="rgba(128,128,128,0.25)"
+                      />
+                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                      <YAxis
+                        domain={yDomain}
+                        tick={{ fontSize: 11 }}
+                        width={64}
+                        tickFormatter={(value) => Math.round(value).toLocaleString("en-NG")}
+                      />
+                      <Tooltip
+                        formatter={(value) => [naira(value), `${code} in naira`]}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="value"
+                        stroke="#5C3AED"
+                        strokeWidth={2.5}
+                        dot={{ r: 3, fill: "#5C3AED" }}
+                        activeDot={{ r: 5 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            )}
           </section>
 
           <p className="rates-credit">

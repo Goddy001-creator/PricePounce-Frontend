@@ -437,4 +437,11 @@ export async function deleteCommunityPost(postId) {
   return response.data;
 }
 
+export async function getRateHistory(currency, days = 30) {
+  const response = await api.get("/rates/history", {
+    params: { currency, days },
+  });
+  return response.data;
+}
+
 export default api;
