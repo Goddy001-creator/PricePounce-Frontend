@@ -10,7 +10,7 @@ export default function Terms() {
     >
       <Section title="1. What PricePounce is">
         <p>{L.brand} is a price-tracking service. We show prices and discounts for products sold by online stores in Nigeria, let you save products to a watchlist, and send alerts when prices change.</p>
-        <p>We are not a shop. You do not buy anything from us. We are not affiliated with, endorsed by or sponsored by Jumia, Konga or any other store. Their names belong to them.</p>
+        <p>We are not a shop. You do not buy anything from us. We are not affiliated with, endorsed by or sponsored by Jumia or any other store. Their names belong to them.</p>
       </Section>
 
       <Section title="2. Prices and information">

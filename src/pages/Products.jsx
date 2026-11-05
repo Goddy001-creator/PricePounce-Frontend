@@ -115,7 +115,7 @@ function Products() {
         }
       })
       .catch(() => {
-        if (!cancelled) setStoreNames(["Jumia", "Konga"]);
+        if (!cancelled) setStoreNames(["Jumia"]);
       });
 
     return () => {

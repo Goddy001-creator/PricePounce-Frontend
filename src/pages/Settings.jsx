@@ -65,7 +65,7 @@ function Settings() {
 
     getStoreList()
       .then((data) => setStoreNames((data.stores || []).map((s) => s.name)))
-      .catch(() => setStoreNames(["Jumia", "Konga"]));
+      .catch(() => setStoreNames(["Jumia"]));
   }, []);
 
   async function handleEmailAlertsChange(event) {
