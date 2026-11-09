@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Bell,
+  ChevronDown,
+  Lock,
+  Minus,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -10,7 +20,14 @@ import {
   YAxis,
 } from "recharts";
 
-import { getRateHistory, getRates } from "../services/api";
+import {
+  createRateAlert,
+  deleteRateAlert,
+  getRateAlerts,
+  getRateHistory,
+  getRates,
+  rearmRateAlert,
+} from "../services/api";
 
 const NAMES = {
   USD: "US Dollar",
@@ -67,6 +84,219 @@ function Change({ value }) {
       {up ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
       {Math.abs(value)}%
     </span>
+  );
+}
+
+function RateAlerts({ rates }) {
+  const [state, setState] = useState(null);
+  const [needLogin, setNeedLogin] = useState(false);
+  const [currency, setCurrency] = useState("USD");
+  const [direction, setDirection] = useState("above");
+  const [target, setTarget] = useState("");
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const load = () =>
+    getRateAlerts()
+      .then(setState)
+      .catch((err) => {
+        if (err.response?.status === 401) setNeedLogin(true);
+      });
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const current = rates.find((item) => item.currency === currency);
+  const targetNumber = parseFloat(target);
+  const gap =
+    current && targetNumber > 0
+      ? ((targetNumber - current.ngn_per_unit) / current.ngn_per_unit) * 100
+      : null;
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    setSaving(true);
+
+    try {
+      await createRateAlert({ currency, direction, target: Number(target) });
+      setTarget("");
+      await load();
+    } catch (err) {
+      setMessage(err.response?.data?.error || "Could not save the alert.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (id) => {
+    await deleteRateAlert(id).catch(() => {});
+    load();
+  };
+
+  const rearm = async (id) => {
+    setMessage("");
+    await rearmRateAlert(id).catch((err) =>
+      setMessage(err.response?.data?.error || "Could not turn it on.")
+    );
+    load();
+  };
+
+  const head = (
+    <div className="rate-alerts-head">
+      <span className="rate-alerts-icon">
+        <Bell size={20} />
+      </span>
+      <div>
+        <h2>Rate alerts</h2>
+        <p>Get an email when a currency crosses the number you choose.</p>
+      </div>
+    </div>
+  );
+
+  if (needLogin) {
+    return (
+      <section className="rate-convert rate-alerts" aria-label="Rate alerts">
+        {head}
+        <p className="rate-alert-empty">Log in to set rate alerts.</p>
+      </section>
+    );
+  }
+
+  if (!state) return null;
+
+  return (
+    <section className="rate-convert rate-alerts" aria-label="Rate alerts">
+      {head}
+
+      {!state.pro ? (
+        <div className="rate-alert-locked">
+          <Lock size={18} />
+          <span>Rate alerts are a Pro feature. Upgrade to turn them on.</span>
+        </div>
+      ) : (
+        <>
+          <form className="rate-alert-form" onSubmit={submit}>
+            <div className="rate-alert-select">
+              <select
+                value={currency}
+                onChange={(event) => setCurrency(event.target.value)}
+                aria-label="Currency"
+              >
+                {rates.map((item) => (
+                  <option key={item.currency} value={item.currency}>
+                    {item.currency}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} />
+            </div>
+
+            <div className="rate-range rate-alert-direction" role="group" aria-label="Direction">
+              <button
+                type="button"
+                className={direction === "above" ? "on" : ""}
+                onClick={() => setDirection("above")}
+              >
+                Rises above
+              </button>
+              <button
+                type="button"
+                className={direction === "below" ? "on" : ""}
+                onClick={() => setDirection("below")}
+              >
+                Falls below
+              </button>
+            </div>
+
+            <label className="rate-alert-amount">
+              <span>₦</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="any"
+                placeholder="Amount"
+                value={target}
+                onChange={(event) => setTarget(event.target.value)}
+                aria-label="Naira amount"
+                required
+              />
+            </label>
+
+            <button type="submit" className="rate-alert-add" disabled={saving}>
+              <Plus size={16} />
+              {saving ? "Saving..." : "Add alert"}
+            </button>
+          </form>
+
+          <p className="rate-alert-hint">
+            {current && <>{currency} is now {naira(current.ngn_per_unit)}. </>}
+            {gap !== null && (
+              <>
+                You'll be emailed when it {direction === "above" ? "rises above" : "falls below"}{" "}
+                {naira(targetNumber)} ({gap > 0 ? "+" : ""}
+                {gap.toFixed(1)}% from now).{" "}
+              </>
+            )}
+            Up to {state.limit} alerts.
+          </p>
+
+          {message && <p className="rates-note rates-error">{message}</p>}
+
+          {state.alerts.length === 0 ? (
+            <p className="rate-alert-empty">No alerts yet. Add your first one above.</p>
+          ) : (
+            <ul className="rate-alert-list">
+              {state.alerts.map((alert) => (
+                <li key={alert.id}>
+                  <span className="rate-alert-badge">{alert.currency}</span>
+
+                  <div className="rate-alert-info">
+                    <strong>
+                      {alert.direction === "above" ? "Rises above" : "Falls below"}{" "}
+                      {naira(alert.target)}
+                    </strong>
+                    <span className={`rate-alert-pill ${alert.active ? "waiting" : "sent"}`}>
+                      {alert.active
+                        ? "Waiting"
+                        : `Sent ${new Date(alert.triggered_at).toLocaleDateString("en-NG", {
+                            day: "numeric",
+                            month: "short",
+                          })}`}
+                    </span>
+                  </div>
+
+                  <div className="rate-alert-actions">
+                    {!alert.active && (
+                      <button
+                        type="button"
+                        className="rate-alert-icon-btn"
+                        onClick={() => rearm(alert.id)}
+                        title="Turn on again"
+                        aria-label="Turn on again"
+                      >
+                        <RotateCcw size={16} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="rate-alert-icon-btn danger"
+                      onClick={() => remove(alert.id)}
+                      title="Delete alert"
+                      aria-label="Delete alert"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -288,6 +518,7 @@ function Rates() {
               </>
             )}
           </section>
+          <RateAlerts rates={rates} />
 
           <p className="rates-credit">
             These are market rates, not street or bank rates.{" "}

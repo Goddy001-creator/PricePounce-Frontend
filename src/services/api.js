@@ -444,4 +444,26 @@ export async function getRateHistory(currency, days = 30) {
   return response.data;
 }
 
+/* ---------- rate alerts (Pro) ---------- */
+
+export async function getRateAlerts() {
+  const response = await api.get("/rate-alerts");
+  return response.data;
+}
+
+export async function createRateAlert(payload) {
+  const response = await api.post("/rate-alerts", payload);
+  return response.data;
+}
+
+export async function deleteRateAlert(id) {
+  const response = await api.delete(`/rate-alerts/${id}`);
+  return response.data;
+}
+
+export async function rearmRateAlert(id) {
+  const response = await api.post(`/rate-alerts/${id}/rearm`);
+  return response.data;
+}
+
 export default api;
