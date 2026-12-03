@@ -4,10 +4,12 @@ import AdminAudit from "./AdminAudit";
 import AdminOverview from "./AdminOverview";
 import AdminUsers from "./AdminUsers";
 import AdminCommunity from "./AdminCommunity";
+import AdminStores from "./AdminStores";
 
 const TABS = [
   { key: "overview", label: "Overview" },
   { key: "users", label: "Users" },
+  { key: "stores", label: "Stores" },
   { key: "audit", label: "Audit log" },
   { key: "community", label: "Community" },
 ];
@@ -51,6 +53,7 @@ function Admin() {
       {active === "overview" && <AdminOverview />}
       {active === "users" && <AdminUsers />}
       {active === "community" && <AdminCommunity />}
+      {active === "stores" && <AdminStores />}
       {active === "audit" && <AdminAudit />}
     </div>
   );

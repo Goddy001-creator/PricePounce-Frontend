@@ -33,6 +33,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import Watchlist from "./pages/Watchlist";
 import Admin from "./pages/admin/Admin";
 import AdminUserDetail from "./pages/admin/AdminUserDetail";
+import ListYourStore from "./pages/ListYourStore";
 
 // Set VITE_COMING_SOON=true when building for the public site before launch
 const COMING_SOON = import.meta.env.VITE_COMING_SOON === "true";
@@ -58,7 +59,14 @@ function App() {
   }, [showSplash]);
 
   if (COMING_SOON) {
-    return <ComingSoon />;
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/list-your-store" element={<ListYourStore />} />
+          <Route path="*" element={<ComingSoon />} />
+        </Routes>
+      </BrowserRouter>
+    );
   }
 
   return (
@@ -74,6 +82,7 @@ function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refunds" element={<Refunds />} />
+        <Route path="/list-your-store" element={<ListYourStore />} />
 
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />

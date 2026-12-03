@@ -466,4 +466,23 @@ export async function rearmRateAlert(id) {
   return response.data;
 }
 
+/* ---------- list your store ---------- */
+
+export async function submitStore(payload) {
+  const response = await api.post("/store-submissions", payload);
+  return response.data;
+}
+
+/* ---------- admin: store sign-ups ---------- */
+
+export async function getAdminStores() {
+  const response = await api.get("/admin/stores");
+  return response.data;
+}
+
+export async function actOnStore(id, action) {
+  const response = await api.post(`/admin/stores/${id}/action`, { action });
+  return response.data;
+}
+
 export default api;

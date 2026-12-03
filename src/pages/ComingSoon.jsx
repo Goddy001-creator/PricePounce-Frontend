@@ -58,6 +58,13 @@ export default function ComingSoon() {
           </p>
         </section>
 
+        <section className="cs-store">
+          <p>Own an online store?</p>
+          <a href="/list-your-store" className="cs-store-button">
+            List your store on PricePounce
+          </a>
+        </section>
+
         <p className="coming-soon-contact">
           We're getting ready to launch. Questions?{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
